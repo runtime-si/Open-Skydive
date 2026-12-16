@@ -1,0 +1,72 @@
+{
+  "name": "runtime-skydive",
+  "productName": "Runtime Skydive",
+  "version": "0.1.0",
+  "description": "Talk to your computer and watch it work. Open-source, for macOS and Windows.",
+  "main": "src/main/main.js",
+  "author": "Runtime SI Inc",
+  "license": "MIT",
+  "repository": "github:runtime-si/Open-Skydive",
+  "scripts": {
+    "start": "electron .",
+    "check": "node --check src/main/*.js && node --check src/preload.js && node --check src/renderer/*.js",
+    "dist:mac": "electron-builder --mac",
+    "dist:win": "electron-builder --win"
+  },
+  "dependencies": {
+    "@nut-tree-fork/libnut": "^4.2.6",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "^39.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "si.runtime.skydive",
+    "productName": "Runtime Skydive",
+    "artifactName": "Runtime-Skydive-${version}-${os}-${arch}.${ext}",
+    "npmRebuild": false,
+    "files": [
+      "src/**",
+      "assets/**",
+      "package.json",
+      "!node_modules/@nut-tree-fork/libnut-linux/**"
+    ],
+    "asarUnpack": [
+      "node_modules/@nut-tree-fork/libnut*/**"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "assets/icon.png",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "identity": "-",
+      "extendInfo": {
+        "LSUIElement": true,
+        "NSMicrophoneUsageDescription": "Runtime Skydive listens when you talk to it.",
+        "NSAppleEventsUsageDescription": "Runtime Skydive opens and controls apps for you."
+      },
+      "hardenedRuntime": false,
+      "files": [
+        "!node_modules/@nut-tree-fork/libnut-win32/**"
+      ]
+    },
+    "win": {
+      "icon": "assets/icon.png",
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "files": [
+        "!node_modules/@nut-tree-fork/libnut-darwin/**",
+        "!node_modules/@nut-tree-fork/node-mac-permissions/**"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
