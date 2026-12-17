@@ -71,6 +71,25 @@ function openTarget(target) {
   })();
 }
 
+const TYPES = ['click', 'double_click', 'right_click', 'move', 'drag', 'scroll', 'type', 'key', 'wait', 'open'];
+
+// Models sometimes drop "type" and send e.g. {"click": true, "x": 1, "y": 2} or {"text": "hi"}.
+function normalize(a) {
+  if (!a || typeof a !== 'object') return { type: 'unknown' };
+  if (TYPES.includes(a.type)) return a;
+  if (TYPES.includes(a.action)) return { ...a, type: a.action };
+  const flag = TYPES.find((t) => a[t] === true || (typeof a[t] === 'string' && t !== 'type'));
+  if (flag) return { ...a, type: flag, ...(flag === 'key' && typeof a.key === 'string' ? { keys: a.key } : {}), ...(flag === 'open' && typeof a.open === 'string' ? { target: a.open } : {}) };
+  if (typeof a.to_x === 'number') return { ...a, type: 'drag' };
+  if (typeof a.dy === 'number' || typeof a.dx === 'number') return { ...a, type: 'scroll' };
+  if (typeof a.text === 'string') return { ...a, type: 'type' };
+  if (typeof a.keys === 'string') return { ...a, type: 'key' };
+  if (typeof a.target === 'string') return { ...a, type: 'open' };
+  if (typeof a.ms === 'number') return { ...a, type: 'wait' };
+  if (typeof a.x === 'number' && typeof a.y === 'number') return { ...a, type: 'click' };
+  return { ...a, type: String(a.type || 'unknown') };
+}
+
 const detail = (a) => {
   if (a.type === 'type') return String(a.text || '').replace(/\s+/g, ' ').slice(0, 40);
   if (a.type === 'key') return a.keys;
@@ -81,7 +100,8 @@ const detail = (a) => {
 // ui: { cursor(localPoint, kind), status({ kind, detail }), pressingEscape(fn) }
 async function run(actions, { signal, ui }) {
   const done = [];
-  for (const a of actions || []) {
+  for (const raw of actions || []) {
+    const a = normalize(raw);
     if (signal && signal.aborted) return `stopped after ${done.length} actions`;
     await waitForUser(signal);
     if (signal && signal.aborted) return `stopped after ${done.length} actions`;
@@ -144,4 +164,4 @@ async function run(actions, { signal, ui }) {
   return `ok, ran ${done.length} actions`;
 }
 
-module.exports = { run, startWatching, stopWatching };
+module.exports = { run, normalize, startWatching, stopWatching };
