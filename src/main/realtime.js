@@ -163,6 +163,7 @@ class RealtimeEngine extends EventEmitter {
     this.responseActive = true;
     this.steps++;
     this.text = '';
+    this.ui.status({ kind: 'thinking' });
     this.socket.send({ type: 'response.create' });
   }
 
@@ -280,7 +281,7 @@ class RealtimeEngine extends EventEmitter {
     if (!calls.length && !this.wantResponse) return this.finish();
     this.wantResponse = false;
     if (this.steps >= this.settings.maxSteps) {
-      this.ui.reply('Stopped: step limit reached.');
+      this.ui.status({ kind: 'stepLimit' });
       return this.finish();
     }
     await this.pushScreenshot(calls.length > 0);

@@ -1,4 +1,4 @@
-const { app, BrowserWindow, globalShortcut, ipcMain, Menu, Tray, screen, session, shell, systemPreferences, nativeImage } = require('electron');
+const { app, BrowserWindow, globalShortcut, ipcMain, Menu, Notification, Tray, screen, session, shell, systemPreferences, nativeImage } = require('electron');
 const path = require('path');
 const settings = require('./settings');
 const capture = require('./capture');
@@ -23,6 +23,7 @@ let engine = null;
 let busy = false;
 let barSide = 'center';
 let registeredHotkey = null;
+let zh = false;
 
 if (!app.requestSingleInstanceLock()) app.quit();
 
@@ -99,20 +100,56 @@ function placeOverlay() {
 function openSettings() {
   if (settingsWin && !settingsWin.isDestroyed()) return settingsWin.show(), settingsWin.focus();
   settingsWin = new BrowserWindow({
-    width: 560,
-    height: 720,
-    title: 'Runtime Skydive Settings',
+    width: 600,
+    height: 760,
+    minWidth: 480,
+    minHeight: 520,
+    title: 'Runtime Skydive',
     resizable: true,
     backgroundColor: '#0e1116',
+    ...(mac ? { titleBarStyle: 'hiddenInset' } : {}),
     webPreferences,
   });
   settingsWin.setMenuBarVisibility(false);
+  settingsWin.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https:\/\//.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
   settingsWin.loadFile(path.join(ROOT, 'renderer', 'settings.html'));
   if (mac) app.dock.show();
   settingsWin.on('closed', () => {
     settingsWin = null;
     if (mac) app.dock.hide();
+    if (setupComplete() && !settings.load().toldWhereItLives) {
+      settings.save({ toldWhereItLives: true });
+      tellWhereItLives();
+    }
   });
+}
+
+function setupComplete() {
+  const s = settings.load();
+  const p = permissions();
+  const hasModel = s.engine === 'chat' ? !!s.chatApiKey || /localhost|127\.0\.0\.1/.test(s.chatBaseUrl) : !!s.openaiKey;
+  return hasModel && p.screen === 'granted' && p.accessibility === 'granted';
+}
+
+function tellWhereItLives() {
+  if (!Notification.isSupported()) return;
+  const key = prettyHotkey(registeredHotkey);
+  new Notification({
+    title: 'Runtime Skydive',
+    body: zh
+      ? `在${mac ? '顶部菜单栏' : '右下角托盘'}里待命。按 ${key} 呼出。`
+      : `Running in the ${mac ? 'menu bar' : 'system tray'}. Press ${key} to open it.`,
+  }).show();
+}
+
+function prettyHotkey(accel) {
+  if (!accel) return '';
+  if (!mac) return accel;
+  const map = { Alt: '⌥', Option: '⌥', Control: '⌃', Ctrl: '⌃', Shift: '⇧', Command: '⌘', Cmd: '⌘', CommandOrControl: '⌘', CmdOrCtrl: '⌘' };
+  return accel.split('+').map((p) => map[p] || p).join('');
 }
 
 // ---------- bar visibility ----------
@@ -146,6 +183,7 @@ function releaseFocus() {
   } else {
     bar.blur();
   }
+  toBar('bar:released');
 }
 
 // Open the screen stream and the model connection before the user finishes typing.
@@ -224,7 +262,7 @@ function registerEscape() {
   globalShortcut.register('Escape', () => {
     const now = Date.now();
     if (now - lastEscape < 1000) stopTask();
-    else ui.status('Press Esc again to stop');
+    else ui.status({ kind: 'escAgain' });
     lastEscape = now;
   });
 }
@@ -235,7 +273,7 @@ function setBusy(value) {
   toOverlay('overlay:busy', value);
   if (value) {
     registerEscape();
-    actions.startWatching((userActive) => ui.status(userActive ? 'You have control. Paused.' : 'Resuming'));
+    actions.startWatching((userActive) => ui.status({ kind: userActive ? 'paused' : 'resuming' }));
   } else {
     globalShortcut.unregister('Escape');
     actions.stopWatching();
@@ -246,7 +284,7 @@ function setBusy(value) {
 function stopTask() {
   if (engine) engine.stop();
   setBusy(false);
-  ui.status('Stopped');
+  ui.status({ kind: 'stopped' });
 }
 
 // ---------- IPC ----------
@@ -282,10 +320,34 @@ ipcMain.on('audio:chunk', (_e, base64) => engine && engine.audio(base64));
 
 ipcMain.handle('settings:get', () => ({ ...settings.load(), hotkeyActive: registeredHotkey, platform: process.platform }));
 ipcMain.handle('settings:save', (_e, patch) => {
+  const before = settings.load();
   const s = settings.save(patch);
-  resetEngine();
-  registerHotkey();
+  if (Object.keys(patch).some((k) => k !== 'hotkey' && patch[k] !== before[k])) resetEngine();
+  if (patch.hotkey !== undefined && patch.hotkey !== before.hotkey) registerHotkey();
   return { ...s, hotkeyActive: registeredHotkey };
+});
+ipcMain.handle('settings:test', async (_e, { engine: kind, key, baseUrl }) => {
+  const url = kind === 'chat' ? `${String(baseUrl || '').replace(/\/$/, '')}/models` : 'https://api.openai.com/v1/models';
+  try {
+    const res = await fetch(url, { headers: key ? { Authorization: `Bearer ${key}` } : {}, signal: AbortSignal.timeout(10000) });
+    if (res.ok) return { ok: true };
+    return { ok: false, error: `${res.status} ${(await res.text()).slice(0, 200)}` };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+});
+ipcMain.on('settings:relaunch', () => {
+  app.relaunch();
+  app.exit(0);
+});
+ipcMain.on('settings:try', () => {
+  if (settingsWin) settingsWin.close();
+  showBar();
+});
+// While the user records a new shortcut, the old one must not fire.
+ipcMain.on('settings:recording', (_e, on) => {
+  if (on) globalShortcut.unregisterAll();
+  else registerHotkey();
 });
 ipcMain.handle('settings:permissions', () => permissions(false));
 ipcMain.handle('settings:request', async (_e, kind) => {
@@ -336,13 +398,13 @@ function createTray() {
   tray = new Tray(icon);
   tray.setContextMenu(
     Menu.buildFromTemplate([
-      { label: 'Open Skydive', click: showBar },
-      { label: 'Stop', click: stopTask },
+      { label: zh ? '打开 Skydive' : 'Open Skydive', click: showBar },
+      { label: zh ? '停止当前任务' : 'Stop current task', click: stopTask },
       { type: 'separator' },
-      { label: 'Settings…', click: openSettings },
-      { label: 'Source code', click: () => shell.openExternal('https://github.com/runtime-si/Open-Skydive') },
+      { label: zh ? '设置…' : 'Settings…', click: openSettings },
+      { label: zh ? 'GitHub 源码' : 'Source code', click: () => shell.openExternal('https://github.com/runtime-si/Open-Skydive') },
       { type: 'separator' },
-      { label: 'Quit', role: 'quit' },
+      { label: zh ? '退出' : 'Quit', role: 'quit' },
     ]),
   );
   if (!mac) tray.on('click', showBar);
@@ -356,6 +418,7 @@ app.on('will-quit', () => {
 });
 
 app.whenReady().then(() => {
+  zh = /^zh/i.test(app.getLocale());
   if (mac) app.dock.hide();
   session.defaultSession.setPermissionRequestHandler((_wc, permission, cb) => cb(permission === 'media'));
   session.defaultSession.setPermissionCheckHandler((_wc, permission) => permission === 'media');
@@ -366,9 +429,6 @@ app.whenReady().then(() => {
   screen.on('display-removed', placeOverlay);
   screen.on('display-metrics-changed', placeOverlay);
 
-  const s = settings.load();
-  const p = permissions();
-  const needsSetup = !(s.engine === 'chat' ? s.chatApiKey || /localhost|127\.0\.0\.1/.test(s.chatBaseUrl) : s.openaiKey);
-  if (needsSetup || p.screen !== 'granted' || p.accessibility !== 'granted') openSettings();
-  else showBar();
+  if (setupComplete()) showBar();
+  else openSettings();
 });

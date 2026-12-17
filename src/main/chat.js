@@ -97,6 +97,7 @@ class ChatEngine extends EventEmitter {
       this.prune();
 
       this.turn = new AbortController();
+      this.ui.status({ kind: 'thinking' });
       const { text, calls } = await this.stream(shot, this.turn.signal);
       if (this.stopped) break;
 
@@ -110,7 +111,7 @@ class ChatEngine extends EventEmitter {
 
       if (!calls.length && !this.inbox.length) return this.finish();
     }
-    if (!this.stopped) this.ui.reply('Stopped: step limit reached.');
+    if (!this.stopped) this.ui.status({ kind: 'stepLimit' });
     this.finish();
   }
 

@@ -1,0 +1,327 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #0e1116;
+  color: #e2e8f0;
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+#drag {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 28px;
+  -webkit-app-region: drag;
+}
+
+main {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 40px 24px 32px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+header img {
+  width: 52px;
+  height: 52px;
+}
+
+h1 {
+  font-size: 20px;
+  margin: 0;
+}
+
+header p {
+  margin: 2px 0 0;
+  color: #94a3b8;
+}
+
+.card {
+  background: #141921;
+  border: 1px solid #1e2632;
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin-bottom: 14px;
+}
+
+h2,
+summary {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+
+summary {
+  cursor: pointer;
+  margin: 0;
+  color: #cbd5e1;
+}
+
+details[open] summary {
+  margin-bottom: 8px;
+}
+
+.step {
+  display: flex;
+  gap: 14px;
+  padding: 12px 0;
+  border-top: 1px solid #1e2632;
+}
+
+.step:first-of-type {
+  border-top: 0;
+}
+
+.num {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  background: #1e2632;
+  color: #cbd5e1;
+}
+
+.step.done .num {
+  background: #14532d;
+  color: #86efac;
+}
+
+.step.current .num {
+  background: linear-gradient(135deg, #38bdf8, #8b5cf6);
+  color: white;
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+}
+
+h3 {
+  margin: 2px 0 2px;
+  font-size: 14px;
+}
+
+.step.done h3 {
+  color: #94a3b8;
+}
+
+.desc {
+  margin: 0 0 10px;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.perm {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+}
+
+.perm > div {
+  flex: 1;
+}
+
+.perm small {
+  display: block;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.state {
+  font-size: 12px;
+  color: #f87171;
+}
+
+.perm.granted .state {
+  color: #4ade80;
+}
+
+.perm.granted .btn {
+  display: none;
+}
+
+.notice {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(250, 204, 21, 0.08);
+  color: #fde68a;
+  font-size: 13px;
+}
+
+.notice.show {
+  display: flex;
+}
+
+label {
+  display: block;
+  margin: 12px 0 5px;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid #263041;
+  background: #0f141b;
+  color: #f1f5f9;
+  font: inherit;
+  outline: none;
+}
+
+input:focus,
+select:focus {
+  border-color: #38bdf8;
+}
+
+small {
+  display: block;
+  color: #64748b;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+}
+
+.row input {
+  flex: 1;
+}
+
+.btn {
+  flex: none;
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: 1px solid #2b3647;
+  background: #1a2230;
+  color: #e2e8f0;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  background: #222c3d;
+}
+
+.btn.ghost {
+  background: transparent;
+}
+
+.btn.primary {
+  border: 0;
+  background: linear-gradient(135deg, #38bdf8, #8b5cf6);
+  color: white;
+  font-weight: 600;
+  padding: 9px 18px;
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+a {
+  color: #38bdf8;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+#getKey {
+  display: inline-block;
+  margin-top: 8px;
+}
+
+.result {
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+.result.ok {
+  color: #4ade80;
+}
+
+.result.bad {
+  color: #f87171;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hotkey {
+  min-width: 120px;
+  padding: 7px 14px;
+  border-radius: 9px;
+  border: 1px solid #2b3647;
+  background: #0f141b;
+  color: #f1f5f9;
+  font: 600 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  cursor: pointer;
+}
+
+.hotkey.recording {
+  border-color: #38bdf8;
+  color: #38bdf8;
+  font-family: inherit;
+  font-weight: 400;
+}
+
+.hidden {
+  display: none !important;
+}
+
+footer {
+  text-align: center;
+  margin-top: 18px;
+}
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translate(-50%, 20px);
+  padding: 6px 14px;
+  border-radius: 16px;
+  background: #14532d;
+  color: #bbf7d0;
+  font-size: 13px;
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+}
+
+#toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}

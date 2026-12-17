@@ -1,0 +1,221 @@
+// Tiny i18n: picks Chinese or English from the system language.
+(() => {
+  const zh = /^zh/i.test(navigator.language);
+  const mac = window.sky && window.sky.platform === 'darwin';
+
+  const STRINGS = {
+    en: {
+      placeholder: 'What should I do?',
+      suggestions: ['Turn on dark mode', 'Open a new browser tab and search for the weather', 'Where is Wi-Fi in settings?'],
+      you: 'You',
+      thinking: 'Thinking',
+      listening: 'Listening…',
+      hearing: 'Go ahead, I’m listening',
+      micStart: 'Talk',
+      micStop: 'Stop listening',
+      stop: 'Stop',
+      settings: 'Settings',
+      hide: 'Hide',
+      busyHint: 'Esc twice to stop · move the mouse to take over',
+      idleHint: (k) => `${k} to show or hide · click the mic to talk instead`,
+      paused: 'You have control. I’ll continue when you stop.',
+      resuming: 'Continuing',
+      stopped: 'Stopped',
+      escAgain: 'Press Esc again to stop',
+      focusHint: 'Click here to add more',
+      stepLimit: 'I stopped because the task took too many steps.',
+      act: {
+        click: 'Clicking',
+        double_click: 'Double-clicking',
+        right_click: 'Right-clicking',
+        move: 'Moving the pointer',
+        drag: 'Dragging',
+        scroll: 'Scrolling',
+        type: 'Typing',
+        key: 'Pressing',
+        wait: 'Waiting for the screen',
+        open: 'Opening',
+      },
+      openSettings: 'Open settings',
+      errors: {
+        key: 'Your API key isn’t working. Check it in Settings.',
+        nokey: 'Add an API key in Settings to get started.',
+        screen: 'I can’t see your screen. Allow screen recording in Settings.',
+        mic: 'Microphone access is off. Turn it on in Settings.',
+        network: 'Can’t reach the model. Check your internet connection.',
+        quota: 'Your API account is out of credit or hit a rate limit.',
+        model: 'That model isn’t available for your key. Pick another one in Settings.',
+      },
+      // settings
+      title: 'Runtime Skydive',
+      subtitle: 'Talk to your computer and watch it work.',
+      setupTitle: 'Get started',
+      step1: 'Allow access',
+      step1Desc: 'So Skydive can see the screen and use the mouse and keyboard.',
+      step2: 'Connect a model',
+      step2Desc: 'Paste an OpenAI API key.',
+      step3: 'Try it',
+      step3Desc: (k) => `Press ${k} anywhere, then type or talk.`,
+      tryNow: 'Try now',
+      allDone: 'You’re all set. Skydive lives in the menu bar.',
+      allDoneWin: 'You’re all set. Skydive lives in the system tray.',
+      permScreen: 'Screen recording',
+      permScreenDesc: 'to see what’s on screen',
+      permAx: 'Accessibility',
+      permAxDesc: 'to click and type for you',
+      permMic: 'Microphone',
+      permMicDesc: 'optional, for talking to it',
+      allow: 'Allow',
+      granted: 'Allowed',
+      restartNeeded: 'macOS needs a restart of the app to apply this.',
+      restart: 'Restart app',
+      apiKey: 'OpenAI API key',
+      getKey: 'Get a key',
+      show: 'Show',
+      hideKey: 'Hide',
+      test: 'Test',
+      testing: 'Testing…',
+      testOk: 'Key works',
+      general: 'General',
+      shortcut: 'Shortcut to open Skydive',
+      shortcutPress: 'Press the keys…',
+      shortcutTaken: 'That shortcut is used by another app. Using ',
+      shortcutChange: 'Change',
+      advanced: 'Advanced',
+      engine: 'Engine',
+      engineRealtime: 'OpenAI Realtime — fastest, best for voice',
+      engineChat: 'Other model (OpenAI-compatible)',
+      baseUrl: 'API base URL',
+      baseUrlHint: 'OpenRouter: https://openrouter.ai/api/v1 · Ollama: http://localhost:11434/v1',
+      chatKey: 'API key for this endpoint',
+      chatModel: 'Model (needs image and tool support)',
+      realtimeModel: 'Realtime model',
+      transcribeModel: 'Speech-to-text model',
+      shotWidth: 'Screenshot width',
+      shotWidthHint: 'Smaller is faster. 1280 works well.',
+      maxSteps: 'Max steps per task',
+      saved: 'Saved',
+      source: 'Open source on GitHub',
+    },
+    zh: {
+      placeholder: '想让我做什么？',
+      suggestions: ['打开深色模式', '新开一个浏览器标签页，搜一下今天天气', '设置里的 Wi-Fi 在哪？'],
+      you: '你',
+      thinking: '思考中',
+      listening: '正在听…',
+      hearing: '请说，我在听',
+      micStart: '语音',
+      micStop: '停止收音',
+      stop: '停止',
+      settings: '设置',
+      hide: '收起',
+      busyHint: '按两下 Esc 停止 · 动一下鼠标就能接管',
+      idleHint: (k) => `${k} 呼出或收起 · 点麦克风可以直接说`,
+      paused: '你在操作，我先停一下，你停手后我接着做。',
+      resuming: '继续',
+      stopped: '已停止',
+      escAgain: '再按一次 Esc 停止',
+      focusHint: '点这里可以继续补充',
+      stepLimit: '步骤太多，我先停下了。',
+      act: {
+        click: '点击',
+        double_click: '双击',
+        right_click: '右键点击',
+        move: '移动鼠标',
+        drag: '拖动',
+        scroll: '滚动',
+        type: '输入',
+        key: '按键',
+        wait: '等待页面',
+        open: '打开',
+      },
+      openSettings: '打开设置',
+      errors: {
+        key: 'API key 不可用，去设置里检查一下。',
+        nokey: '先在设置里填一个 API key。',
+        screen: '看不到屏幕。请在设置里允许"屏幕录制"。',
+        mic: '麦克风权限没开，去设置里打开。',
+        network: '连不上模型服务，检查一下网络。',
+        quota: 'API 账户余额不足或请求太频繁。',
+        model: '这个 key 用不了当前模型，去设置里换一个。',
+      },
+      title: 'Runtime Skydive',
+      subtitle: '跟电脑说话，看着它帮你做完。',
+      setupTitle: '三步上手',
+      step1: '授权',
+      step1Desc: '让 Skydive 能看到屏幕、操作鼠标键盘。',
+      step2: '连接模型',
+      step2Desc: '粘贴一个 OpenAI API key。',
+      step3: '试一下',
+      step3Desc: (k) => `在任何地方按 ${k}，然后打字或说话。`,
+      tryNow: '现在试试',
+      allDone: '都好了。Skydive 在顶部菜单栏里待命。',
+      allDoneWin: '都好了。Skydive 在右下角托盘里待命。',
+      permScreen: '屏幕录制',
+      permScreenDesc: '用来看屏幕内容',
+      permAx: '辅助功能',
+      permAxDesc: '用来帮你点击和输入',
+      permMic: '麦克风',
+      permMicDesc: '可选，用来语音对话',
+      allow: '去允许',
+      granted: '已允许',
+      restartNeeded: 'macOS 需要重启应用才能生效。',
+      restart: '重启应用',
+      apiKey: 'OpenAI API key',
+      getKey: '获取 key',
+      show: '显示',
+      hideKey: '隐藏',
+      test: '测试',
+      testing: '测试中…',
+      testOk: 'key 可用',
+      general: '常规',
+      shortcut: '呼出快捷键',
+      shortcutPress: '请按下快捷键…',
+      shortcutTaken: '这个快捷键被其他应用占用了，当前使用 ',
+      shortcutChange: '修改',
+      advanced: '高级',
+      engine: '引擎',
+      engineRealtime: 'OpenAI Realtime：最快，语音体验最好',
+      engineChat: '其他模型（OpenAI 兼容接口）',
+      baseUrl: 'API 地址',
+      baseUrlHint: 'OpenRouter：https://openrouter.ai/api/v1 · Ollama：http://localhost:11434/v1',
+      chatKey: '这个接口的 API key',
+      chatModel: '模型（需要支持图片和工具调用）',
+      realtimeModel: 'Realtime 模型',
+      transcribeModel: '语音转文字模型',
+      shotWidth: '截图宽度',
+      shotWidthHint: '越小越快，1280 比较合适。',
+      maxSteps: '单个任务最多步数',
+      saved: '已保存',
+      source: 'GitHub 开源地址',
+    },
+  };
+
+  const t = STRINGS[zh ? 'zh' : 'en'];
+
+  // "Alt+Space" -> "⌥ Space" on Mac.
+  t.formatHotkey = (accel) => {
+    if (!accel) return '';
+    if (!mac) return accel.replace(/CommandOrControl|CmdOrCtrl/g, 'Ctrl').replace(/\+/g, ' + ');
+    const map = { Alt: '⌥', Option: '⌥', Control: '⌃', Ctrl: '⌃', Shift: '⇧', Command: '⌘', Cmd: '⌘', CommandOrControl: '⌘', CmdOrCtrl: '⌘', Super: '⌘' };
+    return accel.split('+').map((p) => map[p] || p).join(' ');
+  };
+
+  t.error = (raw) => {
+    const s = String(raw || '');
+    const e = t.errors;
+    if (/incorrect api key|invalid.*api key|401|unauthori[sz]ed/i.test(s)) return { text: e.key, settings: true };
+    if (/add your openai api key|add an api key|needs an openai api key/i.test(s)) return { text: e.nokey, settings: true };
+    if (/screen (source|stream|capture)|screen recording|no frame/i.test(s)) return { text: e.screen, settings: true };
+    if (/microphone|notallowederror|permission denied/i.test(s)) return { text: e.mic, settings: true };
+    if (/quota|insufficient|429|rate limit/i.test(s)) return { text: e.quota, settings: false };
+    if (/model.*(not found|does not exist|not available)|404/i.test(s)) return { text: e.model, settings: true };
+    if (/enotfound|econnrefused|etimedout|econnreset|fetch failed|network|unexpected server response|socket hang up/i.test(s)) {
+      return { text: e.network, settings: false };
+    }
+    return { text: s, settings: false };
+  };
+
+  t.zh = zh;
+  window.t = t;
+})();

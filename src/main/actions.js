@@ -71,27 +71,21 @@ function openTarget(target) {
   })();
 }
 
-const describe = {
-  click: (a) => `Click (${Math.round(a.x)}, ${Math.round(a.y)})`,
-  double_click: (a) => `Double-click (${Math.round(a.x)}, ${Math.round(a.y)})`,
-  right_click: (a) => `Right-click (${Math.round(a.x)}, ${Math.round(a.y)})`,
-  move: () => 'Move',
-  drag: () => 'Drag',
-  scroll: (a) => `Scroll ${a.dy > 0 || a.dx > 0 ? 'down' : 'up'}`,
-  type: (a) => `Type "${String(a.text || '').slice(0, 24)}"`,
-  key: (a) => `Key ${a.keys}`,
-  wait: () => 'Wait',
-  open: (a) => `Open ${a.target}`,
+const detail = (a) => {
+  if (a.type === 'type') return String(a.text || '').replace(/\s+/g, ' ').slice(0, 40);
+  if (a.type === 'key') return a.keys;
+  if (a.type === 'open') return a.target;
+  return '';
 };
 
-// ui: { cursor(localPoint, kind), status(text), pressingEscape(fn) }
+// ui: { cursor(localPoint, kind), status({ kind, detail }), pressingEscape(fn) }
 async function run(actions, { signal, ui }) {
   const done = [];
   for (const a of actions || []) {
     if (signal && signal.aborted) return `stopped after ${done.length} actions`;
     await waitForUser(signal);
     if (signal && signal.aborted) return `stopped after ${done.length} actions`;
-    ui.status((describe[a.type] || (() => a.type))(a));
+    ui.status({ kind: a.type, detail: detail(a) });
 
     const hasPoint = typeof a.x === 'number' && typeof a.y === 'number';
     const pt = hasPoint ? capture.toScreen(a.x, a.y) : null;

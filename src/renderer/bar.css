@@ -1,8 +1,9 @@
 :root {
-  --bg: rgba(16, 18, 24, 0.94);
-  --line: rgba(255, 255, 255, 0.09);
+  --bg: rgba(18, 20, 27, 0.96);
+  --line: rgba(255, 255, 255, 0.08);
   --text: #f1f5f9;
   --dim: #94a3b8;
+  --faint: #64748b;
   --sky: #38bdf8;
   --violet: #8b5cf6;
 }
@@ -15,7 +16,7 @@ html,
 body {
   margin: 0;
   background: transparent;
-  font: 14px/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   color: var(--text);
   overflow: hidden;
   user-select: none;
@@ -25,21 +26,21 @@ body {
   margin: 4px;
   background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 28px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  border-radius: 26px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
   overflow: hidden;
-  transition: box-shadow 0.3s;
+  transition: border-color 0.3s, box-shadow 0.3s;
 }
 
 body.busy #shell {
-  border-color: rgba(56, 189, 248, 0.45);
-  box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.25), 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 24px rgba(56, 189, 248, 0.25);
+  border-color: rgba(56, 189, 248, 0.5);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38), 0 0 22px rgba(56, 189, 248, 0.22);
 }
 
 #pill {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   height: 54px;
   padding: 0 8px 0 10px;
 }
@@ -50,6 +51,7 @@ body.busy #shell {
   -webkit-app-region: drag;
   cursor: grab;
   flex: none;
+  margin-right: 4px;
 }
 
 body.busy #logo {
@@ -65,7 +67,7 @@ body.busy #logo {
 #prompt {
   flex: 1;
   min-width: 0;
-  height: 36px;
+  height: 38px;
   border: 0;
   outline: 0;
   background: transparent;
@@ -75,7 +77,12 @@ body.busy #logo {
 }
 
 #prompt::placeholder {
-  color: #64748b;
+  color: var(--faint);
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
 }
 
 .icon {
@@ -88,12 +95,10 @@ body.busy #logo {
   border-radius: 50%;
   background: transparent;
   color: var(--dim);
-  cursor: pointer;
-  position: relative;
 }
 
 .icon:hover {
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.08);
   color: var(--text);
 }
 
@@ -102,14 +107,26 @@ body.busy #logo {
   height: 28px;
 }
 
-#stop {
+.pill-btn {
   display: none;
-  background: rgba(248, 113, 113, 0.15);
-  color: #fca5a5;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 15px;
+  background: rgba(248, 113, 113, 0.16);
+  color: #fecaca;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pill-btn:hover {
+  background: rgba(248, 113, 113, 0.28);
 }
 
 body.busy #stop {
-  display: grid;
+  display: inline-flex;
 }
 
 #mic.on {
@@ -146,14 +163,10 @@ body.busy #stop {
 }
 
 #panel {
-  padding: 0 18px;
-  max-height: 340px;
+  padding: 0 16px 0 58px;
+  max-height: 360px;
   overflow-y: auto;
   user-select: text;
-}
-
-#panel > div:empty {
-  display: none;
 }
 
 #panel > div {
@@ -162,18 +175,93 @@ body.busy #stop {
   word-break: break-word;
 }
 
+#panel > div.empty {
+  display: none;
+}
+
+#suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  user-select: none;
+}
+
+.chip {
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--dim);
+  border-radius: 14px;
+  padding: 4px 11px;
+  font-size: 13px;
+}
+
+.chip:hover {
+  color: var(--text);
+  border-color: rgba(56, 189, 248, 0.5);
+  background: rgba(56, 189, 248, 0.08);
+}
+
+#request {
+  color: var(--dim);
+  font-size: 13px;
+}
+
 #transcript {
   color: var(--dim);
   font-style: italic;
 }
 
 #status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   color: var(--sky);
-  font-size: 12px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+}
+
+#status .dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sky);
+  animation: blink 1s ease-in-out infinite;
+}
+
+#status.calm .dot {
+  animation: none;
+  background: var(--faint);
+}
+
+#status.calm {
+  color: var(--dim);
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+#reply {
+  font-size: 14.5px;
 }
 
 #error {
-  color: #fca5a5;
+  color: #fecaca;
   font-size: 13px;
+}
+
+.link {
+  border: 0;
+  background: none;
+  color: var(--sky);
+  padding: 0 0 0 8px;
+  font-size: 13px;
+  text-decoration: underline;
+}
+
+#hint {
+  color: var(--faint);
+  font-size: 12px;
 }
