@@ -63,7 +63,7 @@ npm start
 
 `OPENAI_API_KEY` in the environment is picked up if no key is set in the app. `npm run dist:mac` / `npm run dist:win` build installers into `dist/`.
 
-`ci/github-build.yml` builds both platforms on every push and attaches them to a release when a `v*` tag is pushed. It isn't enabled yet; to turn it on, move it to `.github/workflows/build.yml`.
+CI builds both platforms on every push and attaches them to a release when a `v*` tag is pushed.
 
 Set `SKYDIVE_SHOW_IN_CAPTURE=1` if you want the bar and overlay to show up in screen recordings (they're hidden from screenshots by default so the model doesn't see them).
 
