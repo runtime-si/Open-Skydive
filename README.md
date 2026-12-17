@@ -42,13 +42,13 @@ Most computer-use agents take a screenshot, wait for the whole model response, r
 - After acting it doesn't sleep a fixed time. It watches the screen and moves on as soon as the pixels stop changing.
 - Text is pasted rather than typed key by key. Only the last two screenshots are kept in context.
 
-Speed is useless if it clicks the wrong thing. Models are bad at reading raw pixel coordinates off a screenshot: in our tests `gpt-realtime` was off by about 250 px on average. So screenshots get a faint labeled grid, and the model answers in a 0–1000 coordinate space instead of pixels. That brought the average error down to about 20 px for both `gpt-realtime` and `gpt-4.1`.
+Speed is useless if it clicks the wrong thing. Models are bad at reading raw pixel coordinates off a screenshot: in our tests `gpt-realtime` was off by about 250 px on average. So screenshots get a faint labeled grid, and the model answers in a 0–1000 coordinate space instead of pixels. That helps every model, but the model still matters most. On a 1920×1080 System Settings screenshot, `gpt-6.3-astra` landed within a few pixels on most targets, while `gpt-4.1` and `gpt-realtime` were still off by around 100 px, enough to miss a sidebar row. If clicks keep landing next to things, switch to the Chat engine with `gpt-6.3-astra`.
 
 ## Models
 
 Realtime (default): OpenAI `gpt-realtime` over the Realtime API. Fastest, and voice is built in.
 
-Chat: any OpenAI-compatible `/chat/completions` endpoint whose model takes images and tools. OpenAI, OpenRouter (Claude, Gemini, etc.), vLLM, Ollama. Voice still works if you also give it an OpenAI key, which is used for transcription only.
+Chat: defaults to `gpt-6.3-astra`, the most accurate clicker we've tried. On api.openai.com it talks to the Responses API (newer reasoning models only take tools there); anywhere else it uses `/chat/completions`, so OpenRouter (Claude, Gemini, etc.), vLLM and Ollama work too. Voice still works if you also give it an OpenAI key, which is used for transcription only.
 
 ## Building from source
 
