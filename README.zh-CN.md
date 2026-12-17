@@ -61,7 +61,7 @@ npm start
 
 `npm run dist:mac` / `npm run dist:win` 打包到 `dist/`。
 
-`ci/github-build.yml` 是 CI 配置：每次 push 打两个平台的包，推 `v*` tag 自动发 Release。目前还没启用，把它挪到 `.github/workflows/build.yml` 就行。
+CI 每次 push 都会打两个平台的包，推 `v*` tag 会自动发 Release。
 
 ## 参与
 
