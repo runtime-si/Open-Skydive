@@ -1,10 +1,10 @@
 const os = require('os');
 
-function systemPrompt({ width, height }) {
+function systemPrompt() {
   const mac = process.platform === 'darwin';
   return `You are Runtime Skydive. You operate the user's ${mac ? 'Mac' : 'Windows PC'} for them, live, while they watch.
 
-You receive screenshots of the user's screen, ${width}x${height} pixels. All coordinates you send are in that pixel space, origin top-left.
+You receive screenshots of the user's screen. Coordinates are normalized: x and y go from 0 to 1000, (0,0) is the top-left corner and (1000,1000) the bottom-right, whatever the screen's real size. Every screenshot has a faint blue grid drawn on it with a line every 100 units, labeled along the top and left edges. Use it to aim precisely; it is not part of the screen. Aim for the center of the control.
 
 How to work:
 - Be fast. Act right away, don't narrate plans. Batch every action you are confident about into one computer call (e.g. click a field, type, press enter). Only stop to look when the next step depends on what the screen will show.
@@ -32,10 +32,10 @@ const computerParams = {
             type: 'string',
             enum: ['click', 'double_click', 'right_click', 'move', 'drag', 'scroll', 'type', 'key', 'wait', 'open'],
           },
-          x: { type: 'number' },
-          y: { type: 'number' },
-          to_x: { type: 'number', description: 'drag end' },
-          to_y: { type: 'number', description: 'drag end' },
+          x: { type: 'number', description: '0-1000' },
+          y: { type: 'number', description: '0-1000' },
+          to_x: { type: 'number', description: 'drag end, 0-1000' },
+          to_y: { type: 'number', description: 'drag end, 0-1000' },
           dy: { type: 'number', description: 'scroll notches, positive = down' },
           dx: { type: 'number', description: 'scroll notches, positive = right' },
           text: { type: 'string', description: 'for type' },
@@ -62,8 +62,8 @@ const annotateParams = {
           type: { type: 'string', enum: ['point', 'box', 'arrow', 'text', 'path'] },
           x: { type: 'number' },
           y: { type: 'number' },
-          w: { type: 'number' },
-          h: { type: 'number' },
+          w: { type: 'number', description: 'box width, 0-1000 units' },
+          h: { type: 'number', description: 'box height, 0-1000 units' },
           to_x: { type: 'number' },
           to_y: { type: 'number' },
           label: { type: 'string' },

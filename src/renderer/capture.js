@@ -69,13 +69,46 @@ async function settle() {
   }
 }
 
+// Labeled reference grid in the model's 0-1000 coordinate space, one line every 100.
+function drawGrid(ctx, width, height) {
+  ctx.save();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(0, 120, 255, 0.35)';
+  ctx.font = '600 11px sans-serif';
+  ctx.textBaseline = 'top';
+  for (let i = 1; i < 10; i++) {
+    const x = Math.round((width * i) / 10) + 0.5;
+    const y = Math.round((height * i) / 10) + 0.5;
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, height);
+    ctx.moveTo(0, y);
+    ctx.lineTo(width, y);
+    ctx.stroke();
+    const label = String(i * 100);
+    for (const [lx, ly] of [
+      [x + 2, 1],
+      [2, y + 1],
+    ]) {
+      const w = ctx.measureText(label).width + 4;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.fillRect(lx - 1, ly - 1, w, 13);
+      ctx.fillStyle = 'rgba(0, 90, 220, 1)';
+      ctx.fillText(label, lx + 1, ly);
+    }
+  }
+  ctx.restore();
+}
+
 async function grab({ settle: wait, width, height }) {
   if (wait) await settle();
   if (!latest) throw new Error('no frame yet');
   const frame = latest.clone();
   const canvas = new OffscreenCanvas(width, height);
-  canvas.getContext('2d').drawImage(frame, 0, 0, width, height);
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(frame, 0, 0, width, height);
   frame.close();
+  drawGrid(ctx, width, height);
   const blob = await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.72 });
   const dataUrl = await new Promise((resolve) => {
     const fr = new FileReader();

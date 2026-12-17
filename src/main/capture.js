@@ -76,19 +76,23 @@ async function grab({ settle = false } = {}) {
   return { dataUrl: r.dataUrl, width: current.width, height: current.height, display: current.display };
 }
 
-// Screenshot pixel -> global DIP.
+// Models aim much better in a normalized 0-1000 space with a labeled grid drawn on the
+// screenshot than in raw pixels (measured: ~250px mean error down to ~20px).
+const SCALE = 1000;
+
+// Normalized point -> global DIP.
 function toScreen(x, y) {
-  const { display, width, height } = current;
+  const { display } = current;
   return {
-    x: display.bounds.x + (x * display.bounds.width) / width,
-    y: display.bounds.y + (y * display.bounds.height) / height,
+    x: display.bounds.x + (x * display.bounds.width) / SCALE,
+    y: display.bounds.y + (y * display.bounds.height) / SCALE,
   };
 }
 
-// Screenshot pixel -> DIP relative to the display (overlay window space).
+// Normalized point -> DIP relative to the display (overlay window space).
 function toLocal(x, y) {
-  const { display, width, height } = current;
-  return { x: (x * display.bounds.width) / width, y: (y * display.bounds.height) / height };
+  const { display } = current;
+  return { x: (x * display.bounds.width) / SCALE, y: (y * display.bounds.height) / SCALE };
 }
 
 function info() {

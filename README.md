@@ -44,6 +44,8 @@ Most computer-use agents take a screenshot, wait for the whole model response, r
 - After acting it doesn't sleep a fixed time. It watches the screen and moves on as soon as the pixels stop changing.
 - Text is pasted rather than typed key by key. Only the last two screenshots are kept in context.
 
+Speed is useless if it clicks the wrong thing. Models are bad at reading raw pixel coordinates off a screenshot: in our tests `gpt-realtime` was off by about 250 px on average. So screenshots get a faint labeled grid, and the model answers in a 0–1000 coordinate space instead of pixels. That brought the average error down to about 20 px for both `gpt-realtime` and `gpt-4.1`.
+
 ## Models
 
 Realtime (default): OpenAI `gpt-realtime` over the Realtime API. Fastest, and voice is built in.
