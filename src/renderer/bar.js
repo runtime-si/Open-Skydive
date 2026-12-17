@@ -40,7 +40,7 @@ function render() {
   const idle = !state.busy && !state.request && !state.reply && !state.error && !state.transcript && !prompt.value;
   show('suggestions', idle ? 'x' : '');
 
-  show('request', state.request).textContent = state.request ? `${t.you}：${state.request}` : '';
+  show('request', state.request).textContent = state.request ? `${t.you}: ${state.request}` : '';
   show('transcript', state.listening && state.transcript ? 'x' : '').textContent = state.transcript;
 
   const st = statusText(state.status);

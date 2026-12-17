@@ -23,7 +23,6 @@ let engine = null;
 let busy = false;
 let barSide = 'center';
 let registeredHotkey = null;
-let zh = false;
 
 if (!app.requestSingleInstanceLock()) app.quit();
 
@@ -139,9 +138,7 @@ function tellWhereItLives() {
   const key = prettyHotkey(registeredHotkey);
   new Notification({
     title: 'Runtime Skydive',
-    body: zh
-      ? `在${mac ? '顶部菜单栏' : '右下角托盘'}里待命。按 ${key} 呼出。`
-      : `Running in the ${mac ? 'menu bar' : 'system tray'}. Press ${key} to open it.`,
+    body: `Running in the ${mac ? 'menu bar' : 'system tray'}. Press ${key} to open it.`,
   }).show();
 }
 
@@ -398,13 +395,13 @@ function createTray() {
   tray = new Tray(icon);
   tray.setContextMenu(
     Menu.buildFromTemplate([
-      { label: zh ? '打开 Skydive' : 'Open Skydive', click: showBar },
-      { label: zh ? '停止当前任务' : 'Stop current task', click: stopTask },
+      { label: 'Open Skydive', click: showBar },
+      { label: 'Stop current task', click: stopTask },
       { type: 'separator' },
-      { label: zh ? '设置…' : 'Settings…', click: openSettings },
-      { label: zh ? 'GitHub 源码' : 'Source code', click: () => shell.openExternal('https://github.com/runtime-si/Open-Skydive') },
+      { label: 'Settings…', click: openSettings },
+      { label: 'Source code', click: () => shell.openExternal('https://github.com/runtime-si/Open-Skydive') },
       { type: 'separator' },
-      { label: zh ? '退出' : 'Quit', role: 'quit' },
+      { label: 'Quit', role: 'quit' },
     ]),
   );
   if (!mac) tray.on('click', showBar);
@@ -418,7 +415,6 @@ app.on('will-quit', () => {
 });
 
 app.whenReady().then(() => {
-  zh = /^zh/i.test(app.getLocale());
   if (mac) app.dock.hide();
   session.defaultSession.setPermissionRequestHandler((_wc, permission, cb) => cb(permission === 'media'));
   session.defaultSession.setPermissionCheckHandler((_wc, permission) => permission === 'media');

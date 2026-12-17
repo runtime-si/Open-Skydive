@@ -2,8 +2,6 @@
 
 # Runtime Skydive
 
-[中文](README.zh-CN.md)
-
 A bar at the top of your screen. Tell it what you want, by typing or talking, and it does it on your computer while you watch: clicking, typing, scrolling, opening apps. It can also point at things and draw on the screen when you'd rather do it yourself.
 
 This is an open-source take on OpenAI's Skydive, built by [Runtime](https://github.com/runtime-si). It runs on macOS and Windows, works with your own API key, and isn't tied to one model provider. Not affiliated with OpenAI.
