@@ -1,0 +1,96 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        background: transparent;
+        overflow: hidden;
+        pointer-events: none;
+        font: 600 14px -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      }
+      #glow {
+        position: fixed;
+        inset: 0;
+        opacity: 0;
+        transition: opacity 0.35s;
+        box-shadow: inset 0 0 0 3px rgba(56, 189, 248, 0.75), inset 0 0 40px rgba(139, 92, 246, 0.45);
+        border-radius: 10px;
+      }
+      body.busy #glow {
+        opacity: 1;
+        animation: breathe 2.4s ease-in-out infinite;
+      }
+      @keyframes breathe {
+        50% {
+          box-shadow: inset 0 0 0 3px rgba(139, 92, 246, 0.75), inset 0 0 60px rgba(56, 189, 248, 0.45);
+        }
+      }
+      #cursor {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 26px;
+        height: 26px;
+        margin: -13px 0 0 -13px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(56, 189, 248, 0.95) 0 30%, rgba(56, 189, 248, 0.25) 31% 100%);
+        box-shadow: 0 0 14px rgba(56, 189, 248, 0.9);
+        opacity: 0;
+        transition: transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s;
+      }
+      #cursor.on {
+        opacity: 1;
+      }
+      .ripple {
+        position: fixed;
+        width: 16px;
+        height: 16px;
+        margin: -8px 0 0 -8px;
+        border: 2px solid #38bdf8;
+        border-radius: 50%;
+        animation: ripple 0.45s ease-out forwards;
+      }
+      @keyframes ripple {
+        to {
+          transform: scale(3.2);
+          opacity: 0;
+        }
+      }
+      svg {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .label {
+        position: fixed;
+        padding: 5px 10px;
+        border-radius: 8px;
+        background: rgba(16, 18, 24, 0.92);
+        color: #f1f5f9;
+        border: 1px solid rgba(56, 189, 248, 0.6);
+        white-space: nowrap;
+        transform: translate(12px, -50%);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="glow"></div>
+    <svg id="ink">
+      <defs>
+        <marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M0 0 10 5 0 10z" fill="#38bdf8" />
+        </marker>
+      </defs>
+    </svg>
+    <div id="labels"></div>
+    <div id="cursor"></div>
+    <script src="overlay.js"></script>
+  </body>
+</html>
